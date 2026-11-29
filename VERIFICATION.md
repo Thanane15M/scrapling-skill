@@ -1,6 +1,6 @@
 # Verification matrix — Scrapling 0.5
 
-**Scrapling evidence review: 2026-10-21; MCP Inspector security review: 2026-11-22.** PyPI released upstream **0.5**
+**Scrapling evidence review: 2026-10-21; MCP Inspector security review: 2026-11-29.** PyPI released upstream **0.5**
 on 2026-10-17. The existence of CI scripts is *not* evidence that the
 current branch passed: check exact workflow run before promoting a status.
 
@@ -13,8 +13,9 @@ current branch passed: check exact workflow run before promoting a status.
 | MCP v0.5 exposes 16 named tools, no bulk | VERIFIED upstream docs; Inspector confirmation conditional on green current CI |
 | Python imports/parameter assumptions work in pinned wheel | VERIFIED_IN_CI only when quality gate passes |
 | MCP stdio initialization/tools/list work | VERIFIED_IN_CI only when MCP black-box passes |
-| MCP Inspector 2.16.0 and Node.js 22.23.4 are pinned for security qualification | VERIFIED configuration; runtime compatibility is NOT_PROVEN until CI passes at the exact PR SHA |
+| MCP Inspector 2.17.0 and Node.js 22.23.4 are pinned for security qualification | VERIFIED configuration; runtime compatibility is NOT_PROVEN until CI passes at the exact PR SHA |
 | Inspector 2.15.0 and 2.16.0 publicly disclose additional security fixes (fetch guard, event-stream limits, server.json preview, daemon verification, SSE stream bounds) | VERIFIED upstream releases; no production security attestation | Inspector is pinned as CI stdio tool only; non-CLI modes and any deployed MCP service remain NOT_PROVEN. The 2.16.0 release notes flag a still-unpatched picomatch advisory in its development-web path. |
+| Inspector 2.17.0 fixes an SSRF guard bypass involving IPv4-embedded IPv6 addresses (GHSA-v2gx-m79c-pvxj) | VERIFIED upstream release; exposure in the local stdio tools/list check and deployed services NOT_PROVEN. |
 | response.follow method/body/params inheritance removed | VERIFIED upstream migration guide |
 | robots.txt fetch error can block crawl with robots_txt_obey=True | VERIFIED upstream migration guide |
 | Adaptive relocation guarantees correct business fields | REJECTED — semantics require validation |
@@ -30,6 +31,7 @@ current branch passed: check exact workflow run before promoting a status.
 - https://github.com/modelcontextprotocol/inspector/releases/tag/2.14.0
 - https://github.com/modelcontextprotocol/inspector/releases/tag/2.15.0
 - https://github.com/modelcontextprotocol/inspector/releases/tag/2.16.0
+- https://github.com/modelcontextprotocol/inspector/releases/tag/2.17.0
 - https://nodejs.org/en/blog/release/v22.23.4
 
 ## Verification and release gates
@@ -41,7 +43,7 @@ python scripts/validate_skill.py
 python scripts/verify_upstream.py
 ~~~
 
-CI also uses pinned MCP Inspector 2.16.0 on Node.js 22.23.4 to inspect 16 tools through stdio. This does
+CI also uses pinned MCP Inspector 2.17.0 on Node.js 22.23.4 to inspect 16 tools through stdio. This does
 not prove authorized browser startup or target-site extraction.
 Before production use, exercise realistic browser, HTTP, robots, DOM drift,
 checkpoint, schema-validation and error cases. Recheck compatibility when
