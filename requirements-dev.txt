@@ -1,1 +1,1 @@
-scrapling[all]==0.5
+scrapling[all]==0.5.1
