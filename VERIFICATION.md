@@ -13,10 +13,11 @@ current branch passed: check exact workflow run before promoting a status.
 | MCP v0.5 exposes 16 named tools, no bulk | VERIFIED upstream docs; Inspector confirmation conditional on green current CI |
 | Python imports/parameter assumptions work in pinned wheel | VERIFIED_IN_CI only when quality gate passes |
 | MCP stdio initialization/tools/list work | VERIFIED_IN_CI only when MCP black-box passes |
-| MCP Inspector 2.18.0 and Node.js 22.23.4 are pinned for security qualification | VERIFIED configuration; runtime compatibility is NOT_PROVEN until CI passes at the exact PR SHA |
+| MCP Inspector 2.18.0 and Node.js 22.23.5 are pinned for security qualification | VERIFIED configuration; runtime compatibility is NOT_PROVEN until CI passes at the exact PR SHA |
 | Inspector 2.15.0 and 2.16.0 publicly disclose additional security fixes (fetch guard, event-stream limits, server.json preview, daemon verification, SSE stream bounds) | VERIFIED upstream releases; no production security attestation. Inspector is pinned as CI stdio tool only; non-CLI modes and any deployed MCP service remain NOT_PROVEN. The 2.16.0 release notes flag a still-unpatched picomatch advisory in its development-web path. |
 | Inspector 2.17.0 fixes an SSRF guard bypass involving IPv4-embedded IPv6 addresses (GHSA-v2gx-m79c-pvxj) | VERIFIED upstream release; exposure in the local stdio tools/list check and deployed services NOT_PROVEN. |
 | Inspector 2.18.0 escapes server-controlled terminal control characters in CLI, mcpdo and TUI (GHSA-2mr9-588x-f57x) | VERIFIED upstream release; exact stdio tools/list compatibility NOT_PROVEN until CI passes; no claim about deployed services or other modes. |
+| Node.js 22.23.5 is the 2026-11-11 security release; Node.js has announced another security release for 2026-12-09 or shortly afterward | VERIFIED upstream; future release version and exact exposure NOT_PROVEN. Requalify the pin when the new 22.x release is available. |
 | response.follow method/body/params inheritance removed | VERIFIED upstream migration guide |
 | robots.txt fetch error can block crawl with robots_txt_obey=True | VERIFIED upstream migration guide |
 | Adaptive relocation guarantees correct business fields | REJECTED — semantics require validation |
@@ -35,7 +36,8 @@ current branch passed: check exact workflow run before promoting a status.
 - https://github.com/modelcontextprotocol/inspector/releases/tag/2.17.0
 - https://github.com/modelcontextprotocol/inspector/releases/tag/2.18.0
 - https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-2mr9-588x-f57x
-- https://nodejs.org/en/blog/release/v22.23.4
+- https://nodejs.org/en/blog/release/v22.23.5
+- https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
 
 ## Verification and release gates
 
@@ -46,7 +48,7 @@ python scripts/validate_skill.py
 python scripts/verify_upstream.py
 ~~~
 
-CI also uses pinned MCP Inspector 2.18.0 on Node.js 22.23.4 to inspect 16 tools through stdio. This does
+CI also uses pinned MCP Inspector 2.18.0 on Node.js 22.23.5 to inspect 16 tools through stdio. This does
 not prove authorized browser startup or target-site extraction.
 Before production use, exercise realistic browser, HTTP, robots, DOM drift,
 checkpoint, schema-validation and error cases. Recheck compatibility when
