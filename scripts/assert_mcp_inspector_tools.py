@@ -19,19 +19,46 @@ REMOVED = {"fetch", "stealthy_fetch", "bulk_fetch", "bulk_stealthy_fetch",
 
 
 def tool_names(value: object) -> set[str]:
+    """Accept one tools/list result, optionally inside an Inspector wrapper."""
+    lists: list[list] = []
+
+    def collect(node: object) -> None:
+        if isinstance(node, dict):
+            if "tools" in node:
+                if not isinstance(node["tools"], list):
+                    raise AssertionError("MCP tools field must be a list")
+                lists.append(node["tools"])
+                return
+            for nested in node.values():
+                collect(nested)
+        elif isinstance(node, list):
+            for nested in node:
+                collect(nested)
+
+    collect(value)
+    if len(lists) != 1:
+        raise AssertionError(f"Expected one MCP tools list, observed {len(lists)}")
     names: set[str] = set()
-    if isinstance(value, dict):
-        tools = value.get("tools")
-        if isinstance(tools, list):
-            for item in tools:
-                if isinstance(item, dict) and isinstance(item.get("name"), str):
-                    names.add(item["name"])
-        for nested in value.values():
-            names.update(tool_names(nested))
-    elif isinstance(value, list):
-        for nested in value:
-            names.update(tool_names(nested))
+    for item in lists[0]:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"]:
+            raise AssertionError("Malformed MCP tool descriptor")
+        name = item["name"]
+        if name in names:
+            raise AssertionError(f"Duplicate MCP tool name: {name}")
+        names.add(name)
     return names
+
+
+def assert_contract(payload: object) -> None:
+    names = tool_names(payload)
+    missing = EXPECTED - names
+    unexpected = names - EXPECTED
+    if missing or unexpected:
+        raise AssertionError(
+            f"Scrapling v0.5 MCP contract failed: missing={sorted(missing)} "
+            f"unexpected={sorted(unexpected)} "
+            f"removed_tools_still_exposed={sorted(REMOVED & names)}"
+        )
 
 
 def main() -> int:
@@ -44,16 +71,8 @@ def main() -> int:
     except json.JSONDecodeError as exc:
         raise AssertionError(f"MCP Inspector did not emit valid JSON: {exc}") from exc
 
-    names = tool_names(payload)
-    missing = EXPECTED - names
-    unexpected_legacy = REMOVED & names
-    if missing or unexpected_legacy:
-        raise AssertionError(
-            f"Scrapling v0.5 MCP contract failed: missing={sorted(missing)} "
-            f"removed_tools_still_exposed={sorted(unexpected_legacy)} observed={sorted(names)}"
-        )
-
-    print(f"MCP Inspector tools/list OK: {len(EXPECTED)} required v0.5 tools observed")
+    assert_contract(payload)
+    print(f"MCP Inspector tools/list OK: exact set of {len(EXPECTED)} v0.5 tools observed")
     return 0
 
 
